@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>modcore Account — SDK test page</title>
+<style>
+  :root {
+    --bg: #0f1216; --panel: #171c22; --line: #26303a; --text: #e8eef6; --muted: #8ea0b5;
+    --accent: #1e5fff; --ok: #22c07b; --warn: #e8b339; --err: #f2545b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 80px;
+    background: var(--bg); color: var(--text);
+    font: 16px/1.55 Onest, system-ui, -apple-system, Segoe UI, sans-serif;
+  }
+  main { max-width: 780px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px; margin-bottom: 18px;
+  }
+  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  code { background: #0d1116; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 0.88em; }
+  pre {
+    background: #0d1116; border: 1px solid var(--line); border-radius: 9px;
+    padding: 12px; font-size: 0.82rem; line-height: 1.5;
+    overflow: auto; white-space: pre-wrap; word-break: break-all;
+    margin: 12px 0 0; max-height: 240px;
+  }
+  pre:empty { display: none; }
+  button {
+    font: 600 0.95rem Onest, system-ui, sans-serif;
+    background: var(--accent); color: #fbfdff; border: 0; border-radius: 24px;
+    padding: 12px 22px; cursor: pointer;
+  }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  button:disabled { opacity: 0.55; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .status { padding: 10px 14px; border-radius: 9px; border: 1px solid var(--line); background: #0d1116; margin-top: 12px; }
+  .status.good { border-color: var(--ok); color: var(--ok); }
+  .status.bad  { border-color: var(--err); color: var(--err); }
+  .status.warn { border-color: var(--warn); color: var(--warn); }
+  .status.pending { color: var(--muted); }
+  .line { padding: 2px 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.82rem; }
+  .line.ok   { color: var(--ok); }
+  .line.err  { color: var(--err); }
+  .line.info { color: var(--muted); }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 8px 14px; margin: 14px 0 0; align-items: start; }
+  .kv dt { color: var(--muted); font-size: 0.85rem; padding-top: 2px; }
+  .kv dd { margin: 0; word-break: break-all; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; }
+  .hint { color: var(--muted); font-size: 0.88rem; margin: 10px 0 0; }
+  input[type="number"] {
+    width: 110px; background: #0d1116; color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px;
+    font: inherit; font-size: 0.9rem;
+  }
+  label { color: var(--muted); font-size: 0.88rem; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+</style>
+</head>
+<body>
+<main>
+
+  <h1>modcore Account — SDK test page</h1>
+  <p class="sub">
+    Exercises <code>modcore-account.js</code>: the ready-made button and the raw <code>signIn()</code> call.
+    Needs this origin in the Worker's <code>SERVICE_ORIGINS</code>.
+  </p>
+
+  <!-- ── 1. Preflight ───────────────────────────────────────────── -->
+  <section class="card">
+    <h2>1 · Preflight</h2>
+    <div class="row">
+      <span>This page's origin: <code id="origin">…</code></span>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="recheck" class="ghost">Re-check /connect/check</button>
+    </div>
+    <div id="check-status" class="status pending">Checking…</div>
+    <pre id="check-raw"></pre>
+    <p class="hint">
+      If this origin isn't listed, the popup refuses before showing anything — that's the safety check working.
+      Add it to <code>SERVICE_ORIGINS</code> (comma-separated, exact origin, no trailing slash).
+    </p>
+  </section>
+
+  <!-- ── 2. mountButton ─────────────────────────────────────────── -->
+  <section class="card">
+    <h2>2 · Ready-made button</h2>
+    <p class="hint" style="margin-top:0">Rendered by <code>mountButton(container, { onSuccess, onError })</code>.</p>
+    <div id="signin" style="margin-top:14px"></div>
+    <pre id="mount-log"></pre>
+  </section>
+
+  <!-- ── 3. Raw signIn() ────────────────────────────────────────── -->
+  <section class="card">
+    <h2>3 · Raw <code>signIn()</code></h2>
+    <div class="row">
+      <button id="raw-btn">Run signIn()</button>
+      <label for="timeout">timeoutMs</label>
+      <input id="timeout" type="number" value="300000" min="5000" step="1000" />
+    </div>
+    <pre id="raw-log"></pre>
+    <p class="hint">
+      <code>signIn()</code> is called synchronously inside the click handler — that's required, or the browser blocks the popup.
+    </p>
+  </section>
+
+  <!-- ── 4. Result ──────────────────────────────────────────────── -->
+  <section class="card" id="result" hidden>
+    <h2>Latest session</h2>
+    <dl class="kv">
+      <dt>id</dt>       <dd id="s-id">—</dd>
+      <dt>token</dt>    <dd id="s-token">—</dd>
+      <dt>expiresAt</dt><dd id="s-exp">—</dd>
+      <dt>expiry</dt>   <dd id="s-countdown">—</dd>
+    </dl>
+    <div class="row" style="margin-top:16px">
+      <button id="copy-token" class="ghost">Copy token</button>
+      <button id="clear" class="ghost">Clear</button>
+    </div>
+    <hr />
+    <p class="hint" style="margin:0">
+      The token is for <strong>your backend</strong>, not your frontend. It's proof of a sign-in;
+      the account ID becomes authoritative only after <code>/connect/verify</code> returns it.
+    </p>
+  </section>
+
+  <!-- ── 5. What to do next ─────────────────────────────────────── -->
+  <section class="card">
+    <h2>5 · Backend step (copy into your server)</h2>
+    <pre id="snippet"></pre>
+    <div class="row" style="margin-top:12px">
+      <button id="copy-snippet" class="ghost">Copy snippet</button>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+import { signIn, mountButton, ModcoreAccountError } from 'https://modcore.pages.dev/sdk/modcore-account.js';
+
+const API_ORIGIN = 'https://accounts.modid.workers.dev';
+const state = { session: null, ticker: null };
+
+document.getElementById('origin').textContent = location.origin;
+
+/* ── helpers ──────────────────────────────────────────────────── */
+
+function log(el, kind, message) {
+  const line = document.createElement('div');
+  line.className = 'line ' + kind;
+  line.textContent = `${new Date().toLocaleTimeString()}  ${message}`;
+  el.append(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+// expiresAt isn't documented as ms / s / ISO — accept all three.
+function toDate(value) {
+  if (value == null) return null;
+  if (typeof value === 'number') return new Date(value > 1e12 ? value : value * 1000);
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function humanMs(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`;
+}
+
+/* ── 1. preflight ─────────────────────────────────────────────── */
+
+async function checkOrigin() {
+  const status = document.getElementById('check-status');
+  const raw = document.getElementById('check-raw');
+  status.className = 'status pending';
+  status.textContent = 'Checking /connect/check …';
+  raw.textContent = '';
+
+  try {
+    const res = await fetch(
+      `${API_ORIGIN}/connect/check?origin=${encodeURIComponent(location.origin)}`,
+      { headers: { Accept: 'application/json' } }
+    );
+    const body = await res.json().catch(() => null);
+
+    let allowed = res.ok;
+    if (body && typeof body.allowed === 'boolean') allowed = body.allowed;
+    else if (body && typeof body.ok === 'boolean') allowed = body.ok;
+
+    status.className = 'status ' + (allowed ? 'good' : 'bad');
+    status.textContent = allowed
+      ? 'This origin is allowed to sign in.'
+      : 'This origin is NOT allowed — the popup will refuse.';
+    raw.textContent = `HTTP ${res.status}\n` + (body ? JSON.stringify(body, null, 2) : '(no JSON body)');
+  } catch (err) {
+    status.className = 'status warn';
+    status.textContent = 'Could not reach the API (CORS / CSP / offline?). ' + err.message;
+  }
+}
+
+document.getElementById('recheck').addEventListener('click', checkOrigin);
+
+/* ── 4. session display ───────────────────────────────────────── */
+
+function showSession(session) {
+  state.session = session;
+  document.getElementById('result').hidden = false;
+  document.getElementById('s-id').textContent = session.id;
+  document.getElementById('s-token').textContent = session.token;
+  document.getElementById('s-exp').textContent = String(session.expiresAt);
+  startTicker();
+}
+
+function startTicker() {
+  clearInterval(state.ticker);
+  const el = document.getElementById('s-countdown');
+  const update = () => {
+    const d = toDate(state.session?.expiresAt);
+    if (!d) { el.textContent = '—'; return; }
+    const ms = d.getTime() - Date.now();
+    el.textContent = ms > 0 ? `in ${humanMs(ms)} (${d.toLocaleTimeString()})` : 'expired';
+  };
+  update();
+  state.ticker = setInterval(update, 1000);
+}
+
+function describeError(err) {
+  if (err instanceof ModcoreAccountError) return `${err.code} — ${err.message}`;
+  return `unexpected — ${err?.message ?? String(err)}`;
+}
+
+document.getElementById('clear').addEventListener('click', () => {
+  clearInterval(state.ticker);
+  state.session = null;
+  document.getElementById('result').hidden = true;
+});
+
+document.getElementById('copy-token').addEventListener('click', async (e) => {
+  if (!state.session) return;
+  try {
+    await navigator.clipboard.writeText(state.session.token);
+    e.target.textContent = 'Copied';
+  } catch {
+    e.target.textContent = 'Copy failed';
+  }
+  setTimeout(() => (e.target.textContent = 'Copy token'), 1500);
+});
+
+/* ── 2. mountButton ───────────────────────────────────────────── */
+
+const mountLog = document.getElementById('mount-log');
+
+mountButton(document.getElementById('signin'), {
+  onSuccess(session) {
+    log(mountLog, 'ok', `onSuccess  id=${session.id}  expiresAt=${session.expiresAt}`);
+    showSession(session);
+  },
+  onError(err) {
+    log(mountLog, 'err', `onError  ${describeError(err)}`);
+  },
+});
+log(mountLog, 'info', 'Button mounted. Click it to open the sign-in popup.');
+
+/* ── 3. raw signIn() ──────────────────────────────────────────── */
+
+const rawBtn = document.getElementById('raw-btn');
+const rawLog = document.getElementById('raw-log');
+const timeoutInput = document.getElementById('timeout');
+
+rawBtn.addEventListener('click', async () => {
+  const timeoutMs = Math.max(5000, Number(timeoutInput.value) || 300000);
+  rawBtn.disabled = true;
+  log(rawLog, 'info', `signIn({ timeoutMs: ${timeoutMs} }) …`);
+
+  try {
+    // Called synchronously inside the gesture — the popup opens in the same task.
+    const session = await signIn({ timeoutMs });
+    log(rawLog, 'ok', `resolved  ${JSON.stringify({
+      id: session.id,
+      token: session.token.slice(0, 24) + '…',
+      expiresAt: session.expiresAt,
+    })}`);
+    showSession(session);
+  } catch (err) {
+    log(rawLog, 'err', `rejected  ${describeError(err)}`);
+  } finally {
+    rawBtn.disabled = false;
+  }
+});
+
+/* ── 5. backend snippet ───────────────────────────────────────── */
+
+const snippet = `// Backend: always verify. Never trust a token the client decoded itself.
+const r = await fetch('${API_ORIGIN}/connect/verify', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ token }),
+});
+if (!r.ok) throw new Error('Not signed in');
+
+const { id, origin } = await r.json();
+if (origin !== '${location.origin}') throw new Error('Wrong service'); // required
+
+// \`id\` is the verified modcore account ID — start your own session now.
+// Tokens last 10 minutes and stop working if the account is deleted
+// or its password is reset.`;
+
+document.getElementById('snippet').textContent = snippet;
+
+document.getElementById('copy-snippet').addEventListener('click', async (e) => {
+  try {
+    await navigator.clipboard.writeText(snippet);
+    e.target.textContent = 'Copied';
+  } catch {
+    e.target.textContent = 'Copy failed';
+  }
+  setTimeout(() => (e.target.textContent = 'Copy snippet'), 1500);
+});
+
+/* ── go ───────────────────────────────────────────────────────── */
+
+checkOrigin();
+</script>
+</body>
+</html>
