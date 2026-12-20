@@ -1,330 +1,848 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>modcore Account — SDK test page</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modcore test page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Index&display=swap" rel="stylesheet">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('mc_theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
 <style>
   :root {
-    --bg: #0f1216; --panel: #171c22; --line: #26303a; --text: #e8eef6; --muted: #8ea0b5;
-    --accent: #1e5fff; --ok: #22c07b; --warn: #e8b339; --err: #f2545b;
+    --radius: 18px;
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'Index', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --bg-primary: #F1F2F4;
+    --bg-secondary: #FFFFFF;
+    --bg-tertiary: #EEEEEF;
+    --bg-quaternary: #E3E4E8;
+
+    --btn-bg: #151617;
+    --btn-text: #FFFFFF;
+
+    --text-primary: #151617;
+    --text-secondary: #00000099;
+    --text-tertiary: #0000003D;
+
+    --accent: #2965FF;
+    --border: #74777D3D;
+    --danger: #E5484D;
   }
-  * { box-sizing: border-box; }
+
+  :root[data-theme="dark"] {
+    --bg-primary: #151617;
+    --bg-secondary: #000000;
+    --bg-tertiary: #0E0E0F;
+    --bg-quaternary: #202124;
+
+    --btn-bg: #F1F2F4;
+    --btn-text: #000000;
+
+    --text-primary: #F1F2F4;
+    --text-secondary: #FFFFFF7A;
+    --text-tertiary: #FFFFFF3D;
+
+    --accent: #89B0FF;
+    --danger: #FF6369;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
   body {
-    margin: 0; padding: 32px 20px 80px;
-    background: var(--bg); color: var(--text);
-    font: 16px/1.55 Onest, system-ui, -apple-system, Segoe UI, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .2s ease, color .2s ease;
   }
-  main { max-width: 780px; margin: 0 auto; }
-  h1 { font-size: 1.6rem; margin: 0 0 6px; letter-spacing: -0.02em; }
-  h2 { font-size: 1.05rem; margin: 0 0 12px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); margin: 0 0 28px; }
+
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.05; letter-spacing: -0.04em; }
+  h2 { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; }
+  h3 { font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; }
+
+  a { color: var(--accent); text-decoration: none; transition: opacity .15s ease; }
+  a:hover { opacity: .7; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 120px; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 72px;
+  }
+
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand-name { font-size: 18px; letter-spacing: -0.02em; }
+  .brand-sub { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    border-radius: var(--radius);
+    display: grid; place-items: center;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background-color .15s ease;
+  }
+  .icon-btn:hover { background: var(--bg-quaternary); }
+  .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .hero { max-width: 620px; }
+  .hero p { margin-top: 16px; font-size: 18px; line-height: 1.5; color: var(--text-secondary); }
+
+  .stack { display: flex; flex-direction: column; gap: 48px; }
+
   .card {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-    padding: 20px; margin-bottom: 18px;
+    background: var(--bg-secondary);
+    border-radius: var(--radius);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
-  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  code { background: #0d1116; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 0.88em; }
-  pre {
-    background: #0d1116; border: 1px solid var(--line); border-radius: 9px;
-    padding: 12px; font-size: 0.82rem; line-height: 1.5;
-    overflow: auto; white-space: pre-wrap; word-break: break-all;
-    margin: 12px 0 0; max-height: 240px;
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
   }
-  pre:empty { display: none; }
-  button {
-    font: 600 0.95rem Onest, system-ui, sans-serif;
-    background: var(--accent); color: #fbfdff; border: 0; border-radius: 24px;
-    padding: 12px 22px; cursor: pointer;
+  .card-head h2 { margin-bottom: 6px; }
+  .card-head p { font-size: 14px; color: var(--text-secondary); max-width: 46ch; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.4;
+    padding: 11px 15px;
+    border-radius: var(--radius);
+    background: var(--bg-quaternary);
+    color: var(--text-secondary);
+    white-space: nowrap;
   }
-  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
-  button:disabled { opacity: 0.55; cursor: default; }
-  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .status { padding: 10px 14px; border-radius: 9px; border: 1px solid var(--line); background: #0d1116; margin-top: 12px; }
-  .status.good { border-color: var(--ok); color: var(--ok); }
-  .status.bad  { border-color: var(--err); color: var(--err); }
-  .status.warn { border-color: var(--warn); color: var(--warn); }
-  .status.pending { color: var(--muted); }
-  .line { padding: 2px 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.82rem; }
-  .line.ok   { color: var(--ok); }
-  .line.err  { color: var(--err); }
-  .line.info { color: var(--muted); }
-  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 8px 14px; margin: 14px 0 0; align-items: start; }
-  .kv dt { color: var(--muted); font-size: 0.85rem; padding-top: 2px; }
-  .kv dd { margin: 0; word-break: break-all; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; }
-  .hint { color: var(--muted); font-size: 0.88rem; margin: 10px 0 0; }
-  input[type="number"] {
-    width: 110px; background: #0d1116; color: var(--text);
-    border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px;
-    font: inherit; font-size: 0.9rem;
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 1.2;
+    padding: 13px 20px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease, opacity .15s ease, border-color .15s ease;
   }
-  label { color: var(--muted); font-size: 0.88rem; }
-  hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+  .btn-primary { background: var(--btn-bg); color: var(--btn-text); }
+  .btn-primary:hover:not(:disabled) { opacity: .82; }
+  .btn-secondary { border-color: var(--border); }
+  .btn-secondary:hover:not(:disabled) { background: var(--bg-quaternary); }
+  .btn-sm { padding: 9px 14px; font-size: 14px; }
+
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .label { font-size: 14px; color: var(--text-secondary); }
+
+  .input {
+    width: 100%;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 1.2;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+  .input::placeholder { color: var(--text-tertiary); }
+  .input:hover { background: var(--bg-tertiary); }
+  .input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .input.error { border-color: var(--danger); }
+
+  .err {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--danger);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .muted { color: var(--text-secondary); }
+  .small { font-size: 14px; }
+  .mono { font-family: var(--font-mono); word-break: break-all; overflow-wrap: anywhere; }
+
+  .inset {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+
+  .locked {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-secondary);
+  }
+  .locked svg { flex: none; }
+
+  pre.code {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border-radius: var(--radius);
+    padding: 18px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  kbd {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1;
+    background: var(--bg-quaternary);
+    color: var(--text-secondary);
+    padding: 8px 12px;
+    border-radius: var(--radius);
+  }
+
+  .tip { position: relative; display: inline-flex; }
+  .tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%);
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.4;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s ease;
+  }
+  .tip:hover::after, .tip:focus-within::after { opacity: 1; }
+
+  dialog {
+    border: none;
+    padding: 0;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border-radius: var(--radius);
+    max-width: 420px;
+    width: calc(100% - 40px);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .2);
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, .4); }
+  .dialog-body { padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    font-size: 14px;
+    line-height: 1.4;
+    padding: 12px 18px;
+    border-radius: var(--radius);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+    z-index: 60;
+    max-width: calc(100% - 32px);
+  }
+  .toast.show { opacity: 1; }
+
+  .signin-area { display: flex; flex-direction: column; gap: 16px; }
+  .mount { min-height: 44px; display: flex; align-items: center; gap: 12px; }
+
+  .signed-in { display: flex; flex-direction: column; gap: 18px; }
+
+  .id-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .id-row .mono { font-size: 14px; }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+  }
+  .meta-grid .label { margin-bottom: 4px; }
+
+  .foot {
+    margin-top: 64px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 20px 16px 100px; }
+    .topbar { margin-bottom: 48px; }
+    .stack { gap: 32px; }
+    .card { padding: 20px; }
+  }
+
+  @media (max-width: 520px) {
+    .card-head { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
 </style>
 </head>
 <body>
-<main>
+<div class="wrap">
 
-  <h1>modcore Account — SDK test page</h1>
-  <p class="sub">
-    Exercises <code>modcore-account.js</code>: the ready-made button and the raw <code>signIn()</code> call.
-    Needs this origin in the Worker's <code>SERVICE_ORIGINS</code>.
-  </p>
-
-  <!-- ── 1. Preflight ───────────────────────────────────────────── -->
-  <section class="card">
-    <h2>1 · Preflight</h2>
-    <div class="row">
-      <span>This page's origin: <code id="origin">…</code></span>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">modcore</span>
+      <span class="brand-sub">test page</span>
     </div>
-    <div class="row" style="margin-top:12px">
-      <button id="recheck" class="ghost">Re-check /connect/check</button>
-    </div>
-    <div id="check-status" class="status pending">Checking…</div>
-    <pre id="check-raw"></pre>
-    <p class="hint">
-      If this origin isn't listed, the popup refuses before showing anything — that's the safety check working.
-      Add it to <code>SERVICE_ORIGINS</code> (comma-separated, exact origin, no trailing slash).
-    </p>
-  </section>
+    <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme"></button>
+  </header>
 
-  <!-- ── 2. mountButton ─────────────────────────────────────────── -->
-  <section class="card">
-    <h2>2 · Ready-made button</h2>
-    <p class="hint" style="margin-top:0">Rendered by <code>mountButton(container, { onSuccess, onError })</code>.</p>
-    <div id="signin" style="margin-top:14px"></div>
-    <pre id="mount-log"></pre>
-  </section>
+  <main class="stack">
 
-  <!-- ── 3. Raw signIn() ────────────────────────────────────────── -->
-  <section class="card">
-    <h2>3 · Raw <code>signIn()</code></h2>
-    <div class="row">
-      <button id="raw-btn">Run signIn()</button>
-      <label for="timeout">timeoutMs</label>
-      <input id="timeout" type="number" value="300000" min="5000" step="1000" />
-    </div>
-    <pre id="raw-log"></pre>
-    <p class="hint">
-      <code>signIn()</code> is called synchronously inside the click handler — that's required, or the browser blocks the popup.
-    </p>
-  </section>
+    <section class="hero">
+      <h1>A playground for modcore accounts.</h1>
+      <p>Sign in with a passkey, then look around. No email. No password. Just a generated ID.</p>
+    </section>
 
-  <!-- ── 4. Result ──────────────────────────────────────────────── -->
-  <section class="card" id="result" hidden>
-    <h2>Latest session</h2>
-    <dl class="kv">
-      <dt>id</dt>       <dd id="s-id">—</dd>
-      <dt>token</dt>    <dd id="s-token">—</dd>
-      <dt>expiresAt</dt><dd id="s-exp">—</dd>
-      <dt>expiry</dt>   <dd id="s-countdown">—</dd>
-    </dl>
-    <div class="row" style="margin-top:16px">
-      <button id="copy-token" class="ghost">Copy token</button>
-      <button id="clear" class="ghost">Clear</button>
-    </div>
-    <hr />
-    <p class="hint" style="margin:0">
-      The token is for <strong>your backend</strong>, not your frontend. It's proof of a sign-in;
-      the account ID becomes authoritative only after <code>/connect/verify</code> returns it.
-    </p>
-  </section>
+    <section class="card" id="signinCard">
+      <div class="card-head">
+        <div>
+          <h2>Sign in</h2>
+          <p>One click. Your browser shows your modcore passkeys.</p>
+        </div>
+        <span class="badge" id="authStatus">signed out</span>
+      </div>
 
-  <!-- ── 5. What to do next ─────────────────────────────────────── -->
-  <section class="card">
-    <h2>5 · Backend step (copy into your server)</h2>
-    <pre id="snippet"></pre>
-    <div class="row" style="margin-top:12px">
-      <button id="copy-snippet" class="ghost">Copy snippet</button>
-    </div>
-  </section>
+      <div class="signin-area" id="signinArea">
+        <div class="mount" id="signinMount"><span class="muted small">Loading sign in</span></div>
+        <div class="row">
+          <button class="btn btn-secondary" id="altSignIn" type="button" disabled>Use my own button</button>
+          <span class="muted small">Calls signIn() from a click handler.</span>
+        </div>
+      </div>
 
-</main>
+      <div class="signed-in" id="signedIn" hidden>
+        <div class="id-row">
+          <div>
+            <div class="label">Account ID</div>
+            <div class="mono" id="acctId"></div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="copyId" type="button">Copy</button>
+        </div>
 
-<script type="module">
-import { signIn, mountButton, ModcoreAccountError } from 'https://modcore.pages.dev/sdk/modcore-account.js';
+        <div class="meta-grid">
+          <div>
+            <div class="label">Origin</div>
+            <div class="mono small" id="acctOrigin"></div>
+          </div>
+          <div>
+            <div class="label">Expires</div>
+            <div class="mono small" id="acctExp"></div>
+          </div>
+          <div>
+            <div class="label">Patreon</div>
+            <div id="acctPatreon"></div>
+          </div>
+        </div>
 
-const API_ORIGIN = 'https://accounts.modid.workers.dev';
-const state = { session: null, ticker: null };
+        <div class="row">
+          <button class="btn btn-secondary" id="signOut" type="button">Sign out</button>
+        </div>
+      </div>
 
-document.getElementById('origin').textContent = location.origin;
+      <div class="err" id="authError" hidden></div>
+    </section>
 
-/* ── helpers ──────────────────────────────────────────────────── */
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Verify a token</h2>
+          <p>Every service backend checks the token before trusting it.</p>
+        </div>
+        <span class="badge">POST /connect/verify</span>
+      </div>
+      <pre class="code" id="verifyOut">Sign in to see a response.</pre>
+      <div class="row">
+        <button class="btn btn-secondary" id="verifyBtn" type="button" disabled>Verify again</button>
+        <span class="muted small" id="verifyStatus"></span>
+      </div>
+    </section>
 
-function log(el, kind, message) {
-  const line = document.createElement('div');
-  line.className = 'line ' + kind;
-  line.textContent = `${new Date().toLocaleTimeString()}  ${message}`;
-  el.append(line);
-  el.scrollTop = el.scrollHeight;
-}
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Protected note</h2>
+          <p>Only signed in people can read it.</p>
+        </div>
+      </div>
 
-// expiresAt isn't documented as ms / s / ISO — accept all three.
-function toDate(value) {
-  if (value == null) return null;
-  if (typeof value === 'number') return new Date(value > 1e12 ? value : value * 1000);
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? null : d;
-}
+      <div class="inset locked" id="noteLocked">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="10" width="16" height="10" rx="3"/>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+        </svg>
+        <span>Sign in to read this note</span>
+      </div>
 
-function humanMs(ms) {
-  const s = Math.max(0, Math.round(ms / 1000));
-  return s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`;
-}
+      <div class="inset" id="noteUnlocked" hidden>
+        <p>Welcome in. This note is only rendered for signed in people. Your account ID is on the card above, and the service never sees your passkey.</p>
+      </div>
+    </section>
 
-/* ── 1. preflight ─────────────────────────────────────────────── */
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Buttons</h2>
+          <p>One clear action, then quiet ones.</p>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" type="button">Continue</button>
+        <button class="btn btn-secondary" type="button">Cancel</button>
+        <button class="btn btn-primary" type="button" disabled>Continue</button>
+      </div>
+    </section>
 
-async function checkOrigin() {
-  const status = document.getElementById('check-status');
-  const raw = document.getElementById('check-raw');
-  status.className = 'status pending';
-  status.textContent = 'Checking /connect/check …';
-  raw.textContent = '';
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Inputs</h2>
+          <p>Borders only where they help.</p>
+        </div>
+      </div>
 
-  try {
-    const res = await fetch(
-      `${API_ORIGIN}/connect/check?origin=${encodeURIComponent(location.origin)}`,
-      { headers: { Accept: 'application/json' } }
-    );
-    const body = await res.json().catch(() => null);
+      <div class="field">
+        <label class="label" for="demoName">Service name</label>
+        <input class="input" id="demoName" type="text" placeholder="notes" autocomplete="off">
+        <span class="muted small">Lowercase letters and numbers.</span>
+      </div>
 
-    let allowed = res.ok;
-    if (body && typeof body.allowed === 'boolean') allowed = body.allowed;
-    else if (body && typeof body.ok === 'boolean') allowed = body.ok;
+      <div class="field">
+        <label class="label" for="demoUrl">Service URL</label>
+        <input class="input error" id="demoUrl" type="text" value="http://notes" aria-describedby="demoUrlErr">
+        <span class="err" id="demoUrlErr">Use https, not http.</span>
+      </div>
+    </section>
 
-    status.className = 'status ' + (allowed ? 'good' : 'bad');
-    status.textContent = allowed
-      ? 'This origin is allowed to sign in.'
-      : 'This origin is NOT allowed — the popup will refuse.';
-    raw.textContent = `HTTP ${res.status}\n` + (body ? JSON.stringify(body, null, 2) : '(no JSON body)');
-  } catch (err) {
-    status.className = 'status warn';
-    status.textContent = 'Could not reach the API (CORS / CSP / offline?). ' + err.message;
-  }
-}
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Badges and keys</h2>
+          <p>Small labels, in the mono font.</p>
+        </div>
+      </div>
 
-document.getElementById('recheck').addEventListener('click', checkOrigin);
+      <div class="row">
+        <span class="badge">active</span>
+        <span class="badge">signed in</span>
+        <span class="badge">10 passkeys</span>
+        <span class="badge">patreon: none</span>
+      </div>
 
-/* ── 4. session display ───────────────────────────────────────── */
+      <div class="row">
+        <span class="tip" data-tip="A quiet tooltip">
+          <button class="btn btn-secondary" type="button">Hover me</button>
+        </span>
+        <span class="muted small">or press</span>
+        <kbd>Ctrl</kbd>
+        <kbd>K</kbd>
+      </div>
+    </section>
 
-function showSession(session) {
-  state.session = session;
-  document.getElementById('result').hidden = false;
-  document.getElementById('s-id').textContent = session.id;
-  document.getElementById('s-token').textContent = session.token;
-  document.getElementById('s-exp').textContent = String(session.expiresAt);
-  startTicker();
-}
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Overlays</h2>
+          <p>A dialog and a toast.</p>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" id="openDialog" type="button">Open dialog</button>
+        <button class="btn btn-secondary" id="showToast" type="button">Show toast</button>
+      </div>
+    </section>
 
-function startTicker() {
-  clearInterval(state.ticker);
-  const el = document.getElementById('s-countdown');
-  const update = () => {
-    const d = toDate(state.session?.expiresAt);
-    if (!d) { el.textContent = '—'; return; }
-    const ms = d.getTime() - Date.now();
-    el.textContent = ms > 0 ? `in ${humanMs(ms)} (${d.toLocaleTimeString()})` : 'expired';
-  };
-  update();
-  state.ticker = setInterval(update, 1000);
-}
-
-function describeError(err) {
-  if (err instanceof ModcoreAccountError) return `${err.code} — ${err.message}`;
-  return `unexpected — ${err?.message ?? String(err)}`;
-}
-
-document.getElementById('clear').addEventListener('click', () => {
-  clearInterval(state.ticker);
-  state.session = null;
-  document.getElementById('result').hidden = true;
-});
-
-document.getElementById('copy-token').addEventListener('click', async (e) => {
-  if (!state.session) return;
-  try {
-    await navigator.clipboard.writeText(state.session.token);
-    e.target.textContent = 'Copied';
-  } catch {
-    e.target.textContent = 'Copy failed';
-  }
-  setTimeout(() => (e.target.textContent = 'Copy token'), 1500);
-});
-
-/* ── 2. mountButton ───────────────────────────────────────────── */
-
-const mountLog = document.getElementById('mount-log');
-
-mountButton(document.getElementById('signin'), {
-  onSuccess(session) {
-    log(mountLog, 'ok', `onSuccess  id=${session.id}  expiresAt=${session.expiresAt}`);
-    showSession(session);
-  },
-  onError(err) {
-    log(mountLog, 'err', `onError  ${describeError(err)}`);
-  },
-});
-log(mountLog, 'info', 'Button mounted. Click it to open the sign-in popup.');
-
-/* ── 3. raw signIn() ──────────────────────────────────────────── */
-
-const rawBtn = document.getElementById('raw-btn');
-const rawLog = document.getElementById('raw-log');
-const timeoutInput = document.getElementById('timeout');
-
-rawBtn.addEventListener('click', async () => {
-  const timeoutMs = Math.max(5000, Number(timeoutInput.value) || 300000);
-  rawBtn.disabled = true;
-  log(rawLog, 'info', `signIn({ timeoutMs: ${timeoutMs} }) …`);
-
-  try {
-    // Called synchronously inside the gesture — the popup opens in the same task.
-    const session = await signIn({ timeoutMs });
-    log(rawLog, 'ok', `resolved  ${JSON.stringify({
-      id: session.id,
-      token: session.token.slice(0, 24) + '…',
-      expiresAt: session.expiresAt,
-    })}`);
-    showSession(session);
-  } catch (err) {
-    log(rawLog, 'err', `rejected  ${describeError(err)}`);
-  } finally {
-    rawBtn.disabled = false;
-  }
-});
-
-/* ── 5. backend snippet ───────────────────────────────────────── */
-
-const snippet = `// Backend: always verify. Never trust a token the client decoded itself.
-const r = await fetch('${API_ORIGIN}/connect/verify', {
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Service code</h2>
+          <p>How a backend verifies a token.</p>
+        </div>
+      </div>
+      <pre class="code">const res = await fetch('https://accounts.modid.workers.dev/connect/verify', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ token }),
 });
-if (!r.ok) throw new Error('Not signed in');
 
-const { id, origin } = await r.json();
-if (origin !== '${location.origin}') throw new Error('Wrong service'); // required
+if (!res.ok) throw new Error('Not signed in');
 
-// \`id\` is the verified modcore account ID — start your own session now.
-// Tokens last 10 minutes and stop working if the account is deleted
-// or its password is reset.`;
+const { id, origin, patreon } = await res.json();</pre>
+    </section>
 
-document.getElementById('snippet').textContent = snippet;
+  </main>
 
-document.getElementById('copy-snippet').addEventListener('click', async (e) => {
-  try {
-    await navigator.clipboard.writeText(snippet);
-    e.target.textContent = 'Copied';
-  } catch {
-    e.target.textContent = 'Copy failed';
+  <footer class="foot">
+    <span class="muted small">Built with the modcore account SDK.</span>
+    <a href="https://modcore.pages.dev" target="_blank" rel="noopener">modcore.pages.dev</a>
+  </footer>
+
+</div>
+
+<dialog id="demoDialog">
+  <div class="dialog-body">
+    <h2>Remove this passkey?</h2>
+    <p class="muted">The other passkeys still work. This one will stop signing in.</p>
+    <div class="row">
+      <button class="btn btn-primary" id="dialogConfirm" type="button">Remove</button>
+      <button class="btn btn-secondary" id="dialogCancel" type="button">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+  const API = 'https://accounts.modid.workers.dev';
+  const $ = (id) => document.getElementById(id);
+
+  const els = {
+    themeToggle: $('themeToggle'),
+    signinMount: $('signinMount'),
+    signinArea: $('signinArea'),
+    altSignIn: $('altSignIn'),
+    signedIn: $('signedIn'),
+    authStatus: $('authStatus'),
+    acctId: $('acctId'),
+    acctOrigin: $('acctOrigin'),
+    acctExp: $('acctExp'),
+    acctPatreon: $('acctPatreon'),
+    copyId: $('copyId'),
+    signOut: $('signOut'),
+    authError: $('authError'),
+    verifyOut: $('verifyOut'),
+    verifyBtn: $('verifyBtn'),
+    verifyStatus: $('verifyStatus'),
+    noteLocked: $('noteLocked'),
+    noteUnlocked: $('noteUnlocked'),
+    openDialog: $('openDialog'),
+    showToast: $('showToast'),
+    demoDialog: $('demoDialog'),
+    dialogConfirm: $('dialogConfirm'),
+    dialogCancel: $('dialogCancel'),
+    toast: $('toast'),
+  };
+
+  /* ---------- theme ---------- */
+
+  const SUN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M4.5 4.5l1 1M18.5 18.5l1 1M3 12h1.5M19.5 12H21M4.5 19.5l1-1M18.5 5.5l1-1"/></svg>';
+  const MOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+
+  function syncThemeIcon() {
+    els.themeToggle.innerHTML = document.documentElement.dataset.theme === 'dark' ? SUN : MOON;
   }
-  setTimeout(() => (e.target.textContent = 'Copy snippet'), 1500);
-});
+  syncThemeIcon();
 
-/* ── go ───────────────────────────────────────────────────────── */
+  els.themeToggle.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('mc_theme', next); } catch (e) {}
+    syncThemeIcon();
+  });
 
-checkOrigin();
+  /* ---------- state ---------- */
+
+  const state = { token: null, account: null };
+  try { state.token = sessionStorage.getItem('mc_token'); } catch (e) {}
+
+  /* ---------- helpers ---------- */
+
+  let toastTimer;
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2200);
+  }
+
+  function showError(msg) {
+    els.authError.textContent = msg;
+    els.authError.hidden = false;
+  }
+  function clearError() {
+    els.authError.hidden = true;
+    els.authError.textContent = '';
+  }
+
+  function describeError(code) {
+    switch (code) {
+      case 'popup_blocked': return 'The popup was blocked. Allow popups for this site and try again.';
+      case 'cancelled': return 'Sign in was cancelled.';
+      case 'timeout': return 'Sign in timed out. Try again.';
+      default: return 'Sign in did not complete. Try again.';
+    }
+  }
+
+  function formatTime(t) {
+    if (!t) return 'unknown';
+    const ms = t < 1e12 ? t * 1000 : t;
+    return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  async function verifyToken(token) {
+    const res = await fetch(`${API}/connect/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+    let body = null;
+    try { body = await res.json(); } catch (e) {}
+    return { ok: res.ok, status: res.status, body };
+  }
+
+  /* ---------- render ---------- */
+
+  function renderAuth() {
+    const on = !!state.account;
+
+    els.signedIn.hidden = !on;
+    els.signinArea.hidden = on;
+    els.noteLocked.hidden = on;
+    els.noteUnlocked.hidden = !on;
+    els.verifyBtn.disabled = !on;
+    els.authStatus.textContent = on ? 'signed in' : 'signed out';
+
+    if (!on) return;
+
+    els.acctId.textContent = state.account.id || 'unknown';
+    els.acctOrigin.textContent = state.account.origin || 'unknown';
+    els.acctExp.textContent = formatTime(state.account.expiresAt);
+
+    els.acctPatreon.textContent = '';
+    if (state.account.patreon) {
+      const p = state.account.patreon;
+      const b = document.createElement('span');
+      b.className = 'badge';
+      b.textContent = (p.status || 'unknown') + (p.tier ? ' · ' + p.tier : '');
+      els.acctPatreon.appendChild(b);
+    } else {
+      const s = document.createElement('span');
+      s.className = 'muted small';
+      s.textContent = 'Not linked';
+      els.acctPatreon.appendChild(s);
+    }
+  }
+
+  /* ---------- sign in ---------- */
+
+  async function handleToken(token) {
+    clearError();
+    state.token = token;
+    try { sessionStorage.setItem('mc_token', token); } catch (e) {}
+
+    const { ok, status, body } = await verifyToken(token);
+
+    if (ok && body && body.id) {
+      state.account = body;
+      els.verifyOut.textContent = JSON.stringify(body, null, 2);
+      els.verifyStatus.textContent = 'Verified';
+      renderAuth();
+      toast('Signed in');
+      return;
+    }
+
+    state.account = null;
+    state.token = null;
+    try { sessionStorage.removeItem('mc_token'); } catch (e) {}
+    els.verifyOut.textContent = body ? JSON.stringify(body, null, 2) : `HTTP ${status}`;
+    els.verifyStatus.textContent = `HTTP ${status}`;
+    renderAuth();
+    showError('The token could not be verified. Try signing in again.');
+  }
+
+  let sdk = null;
+
+  function mountFallback() {
+    els.signinMount.textContent = '';
+    const p = document.createElement('p');
+    p.className = 'muted small';
+    p.textContent = 'The sign in widget could not load. Check your connection.';
+    els.signinMount.appendChild(p);
+  }
+
+  function initSDK() {
+    const hasSDK = !!(sdk && typeof sdk.signIn === 'function');
+
+    if (sdk && typeof sdk.mountButton === 'function') {
+      els.signinMount.textContent = '';
+      try {
+        sdk.mountButton(els.signinMount, {
+          onSuccess: ({ token }) => { if (token) handleToken(token); },
+          onError: (err) => showError(describeError(err && err.code)),
+        });
+      } catch (e) {
+        console.warn(e);
+        mountFallback();
+      }
+    } else {
+      mountFallback();
+    }
+
+    els.altSignIn.disabled = !hasSDK;
+  }
+
+  import('https://modcore.pages.dev/sdk/modcore-account.js')
+    .then((mod) => { sdk = mod; initSDK(); })
+    .catch((err) => { console.warn('modcore SDK failed to load', err); initSDK(); });
+
+  els.altSignIn.addEventListener('click', async () => {
+    if (!sdk || typeof sdk.signIn !== 'function') return;
+    clearError();
+    els.altSignIn.disabled = true;
+    try {
+      const result = await sdk.signIn();
+      if (result && result.token) await handleToken(result.token);
+    } catch (err) {
+      showError(describeError(err && err.code));
+    } finally {
+      els.altSignIn.disabled = false;
+    }
+  });
+
+  els.verifyBtn.addEventListener('click', async () => {
+    if (!state.token) return;
+    els.verifyStatus.textContent = 'Checking';
+    const { ok, status, body } = await verifyToken(state.token);
+    els.verifyOut.textContent = body ? JSON.stringify(body, null, 2) : `HTTP ${status}`;
+    els.verifyStatus.textContent = ok ? 'Verified' : `HTTP ${status}`;
+    if (ok && body && body.id) {
+      state.account = body;
+    } else {
+      state.account = null;
+      state.token = null;
+      try { sessionStorage.removeItem('mc_token'); } catch (e) {}
+      showError('The token expired. Sign in again.');
+    }
+    renderAuth();
+  });
+
+  els.signOut.addEventListener('click', () => {
+    state.token = null;
+    state.account = null;
+    try { sessionStorage.removeItem('mc_token'); } catch (e) {}
+    els.verifyOut.textContent = 'Sign in to see a response.';
+    els.verifyStatus.textContent = '';
+    clearError();
+    renderAuth();
+    toast('Signed out');
+  });
+
+  els.copyId.addEventListener('click', async () => {
+    if (!state.account) return;
+    try {
+      await navigator.clipboard.writeText(state.account.id);
+      toast('Copied');
+    } catch (e) {
+      toast('Could not copy');
+    }
+  });
+
+  /* ---------- overlays ---------- */
+
+  els.openDialog.addEventListener('click', () => els.demoDialog.showModal());
+  els.dialogCancel.addEventListener('click', () => els.demoDialog.close());
+  els.dialogConfirm.addEventListener('click', () => {
+    els.demoDialog.close();
+    toast('Passkey removed');
+  });
+  els.demoDialog.addEventListener('click', (e) => {
+    if (e.target === els.demoDialog) els.demoDialog.close();
+  });
+
+  els.showToast.addEventListener('click', () => toast('Saved'));
+
+  /* ---------- boot ---------- */
+
+  renderAuth();
+
+  if (state.token) {
+    (async () => {
+      els.verifyStatus.textContent = 'Checking';
+      const { ok, body } = await verifyToken(state.token);
+      if (ok && body && body.id) {
+        state.account = body;
+        els.verifyOut.textContent = JSON.stringify(body, null, 2);
+        els.verifyStatus.textContent = 'Verified';
+      } else {
+        state.token = null;
+        try { sessionStorage.removeItem('mc_token'); } catch (e) {}
+      }
+      renderAuth();
+    })();
+  }
 </script>
 </body>
 </html>
